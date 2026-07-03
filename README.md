@@ -14,6 +14,8 @@ Gradle Kotlin Multiplatform multi-module build. Current modules (Phase 0 scaffol
 | `:pipeline:ingest` | JVM CLI | Offline data pipeline: GGG tree JSON ingestion, game-file extraction, `.datc64` parsing, domain mapping. Runs at patch time, never shipped in the app. |
 | `:pipeline:registry` | JVM library | Stat-behavior registry loading/validation and the unmapped-stats report — the one hand-curated data layer. |
 
+The dataset artifact schema is documented in [docs/DATASET_SCHEMA.md](docs/DATASET_SCHEMA.md); hand-written example files under [`fixtures/`](fixtures) are the reference the pipeline tracks develop against.
+
 ### Dependency rules
 
 - `:pipeline:*` depend on `:core:dataset`, never the reverse. `:core:dataset` declares no project dependencies, so a reverse edge is impossible without a build-file change that review will catch (and Gradle would reject as a cycle).

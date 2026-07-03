@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "mods": [
+    {
+      "id": "IncreasedLife1",
+      "domain": "item",
+      "generationType": "prefix",
+      "requiredLevel": 1,
+      "stats": [
+        { "statId": "base_maximum_life", "min": 10.0, "max": 19.0 }
+      ],
+      "spawnWeights": [
+        { "tag": "body_armour", "weight": 1000 },
+        { "tag": "ring", "weight": 800 },
+        { "tag": "weapon", "weight": 0 }
+      ]
+    },
+    {
+      "id": "LocalIncreasedPhysicalDamagePercent1",
+      "domain": "item",
+      "generationType": "prefix",
+      "requiredLevel": 2,
+      "stats": [
+        { "statId": "local_physical_damage_+%", "min": 40.0, "max": 59.0 }
+      ],
+      "spawnWeights": [
+        { "tag": "weapon", "weight": 1000 }
+      ]
+    },
+    {
+      "id": "MaceImplicitStun1",
+      "domain": "item",
+      "generationType": "implicit",
+      "requiredLevel": 1,
+      "stats": [
+        { "statId": "local_stun_threshold_reduction_+%", "min": 20.0, "max": 20.0 }
+      ],
+      "spawnWeights": []
+    }
+  ]
+}

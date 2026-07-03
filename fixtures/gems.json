@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "gems": [
+    {
+      "id": "Metadata/Items/Gems/SkillGemFireball",
+      "name": "Fireball",
+      "tags": ["spell", "projectile", "fire"],
+      "levels": [
+        {
+          "level": 1,
+          "requiredCharacterLevel": 1,
+          "stats": [
+            { "statId": "spell_minimum_base_fire_damage", "values": [6.0] },
+            { "statId": "spell_maximum_base_fire_damage", "values": [9.0] }
+          ]
+        },
+        {
+          "level": 2,
+          "requiredCharacterLevel": 3,
+          "stats": [
+            { "statId": "spell_minimum_base_fire_damage", "values": [8.0] },
+            { "statId": "spell_maximum_base_fire_damage", "values": [12.0] }
+          ]
+        }
+      ]
+    }
+  ]
+}

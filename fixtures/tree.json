@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "nodes": [
+    {
+      "id": 44683,
+      "kind": "class-start",
+      "name": "Monk",
+      "stats": [],
+      "x": 0.0,
+      "y": 0.0
+    },
+    {
+      "id": 17248,
+      "kind": "normal",
+      "name": "Evasion",
+      "stats": [
+        { "statId": "base_evasion_rating", "values": [15.0] }
+      ],
+      "x": 120.0,
+      "y": -80.0
+    },
+    {
+      "id": 53960,
+      "kind": "notable",
+      "name": "Fluid Motion",
+      "stats": [
+        { "statId": "base_evasion_rating", "values": [40.0] },
+        { "statId": "movement_velocity_+%", "values": [5.0] }
+      ],
+      "x": 240.0,
+      "y": -140.0
+    },
+    {
+      "id": 61355,
+      "kind": "keystone",
+      "name": "Acrobatics",
+      "stats": [
+        { "statId": "keystone_acrobatics", "values": [] }
+      ],
+      "x": 380.0,
+      "y": -200.0
+    },
+    {
+      "id": 61419,
+      "kind": "jewel-socket",
+      "name": "Jewel Socket",
+      "stats": [],
+      "x": 240.0,
+      "y": 40.0
+    }
+  ],
+  "edges": [
+    { "from": 44683, "to": 17248 },
+    { "from": 17248, "to": 53960 },
+    { "from": 53960, "to": 61355 },
+    { "from": 17248, "to": 61419 }
+  ]
+}
