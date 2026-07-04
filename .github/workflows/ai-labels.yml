@@ -1,0 +1,29 @@
+name: Bootstrap AI labels
+
+# One-shot, idempotent: creates the labels the autonomous workflow uses.
+# Run manually once after merging the automation PR (docs/AUTOMATION.md).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  labels:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Create labels
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh label create 'ai:ready'       -R "$REPO" --force --color '0E8A16' --description 'Issue is specced and ready for the AI orchestrator to pick up'
+          gh label create 'ai:in-progress' -R "$REPO" --force --color 'FBCA04' --description 'An AI agent is currently working on this issue'
+          gh label create 'ai:generated'   -R "$REPO" --force --color '1D76DB' --description 'PR authored by the AI implementer'
+          gh label create 'ai:stuck'       -R "$REPO" --force --color 'B60205' --description 'Autonomous loop gave up — needs a human'
+          gh label create 'ai:iteration-1' -R "$REPO" --force --color 'C5DEF5' --description 'Fix-loop round 1'
+          gh label create 'ai:iteration-2' -R "$REPO" --force --color 'C5DEF5' --description 'Fix-loop round 2'
+          gh label create 'ai:iteration-3' -R "$REPO" --force --color 'C5DEF5' --description 'Fix-loop round 3 (cap)'
