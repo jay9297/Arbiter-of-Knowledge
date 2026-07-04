@@ -36,6 +36,15 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Check secret is configured
+        env:
+          TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::error::CLAUDE_CODE_OAUTH_TOKEN secret is not configured — see docs/AUTOMATION.md one-time setup."
+            exit 1
+          fi
+
       - name: Review with Claude
         uses: anthropics/claude-code-action@v1
         with:
@@ -86,16 +95,27 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Check secret is configured
+        env:
+          KEY: ${{ secrets.OPENCODE_API_KEY }}
+          ZAI: ${{ secrets.ZAI_API_KEY }}
+        run: |
+          if [ -z "$KEY" ] && [ -z "$ZAI" ]; then
+            echo "::error::Neither OPENCODE_API_KEY nor ZAI_API_KEY secret is configured — see docs/AUTOMATION.md one-time setup. (Without a key the provider never registers and opencode reports 'Model not found'.)"
+            exit 1
+          fi
+
       - name: Review with GLM-5.2
         uses: anomalyco/opencode/github@latest
         env:
-          # OpenCode Go subscription key (Zen dashboard). Fallback: set
-          # ZAI_API_KEY and switch model to zai/glm-5.2 (docs/AUTOMATION.md).
+          # OpenCode Go subscription key (Zen dashboard) — its presence is
+          # what registers the opencode-go provider. Fallback: set ZAI_API_KEY
+          # and repo variable GLM_REVIEW_MODEL=zai/glm-5.2 (docs/AUTOMATION.md).
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
           ZAI_API_KEY: ${{ secrets.ZAI_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
         with:
-          model: opencode-go/glm-5.2
+          model: ${{ vars.GLM_REVIEW_MODEL || 'opencode-go/glm-5.2' }}
           use_github_token: 'true'
           prompt: |
             You are one of two independent AI reviewers gating merges to main.

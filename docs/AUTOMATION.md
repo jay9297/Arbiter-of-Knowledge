@@ -43,7 +43,9 @@ Events created with the default `GITHUB_TOKEN` do **not** trigger other workflow
    - `CLAUDE_CODE_OAUTH_TOKEN` — run `claude setup-token` locally (bills Claude subscription, not API credits).
    - `OPENCODE_API_KEY` — OpenCode Zen dashboard key (Go plan covers `opencode-go/glm-5.2`).
 3. **Claude GitHub App** installed on the repo (already true if Claude Code sessions work here).
-4. **Smoke-test the reviewers** before creating the ruleset: open any small test PR and confirm both `claude-review` and `glm-review` post comments and produce verdicts. *This validates the OpenCode Go key in CI — the least-proven piece. If `opencode-go/glm-5.2` refuses to authenticate in Actions, add a `ZAI_API_KEY` secret (Z.ai) and change `model:` in `ai-review.yml` to `zai/glm-5.2`; the workflow already passes both env vars.*
+4. **Smoke-test the reviewers** before creating the ruleset: open any small test PR (one that does **not** touch `.github/workflows/ai-review.yml` — see limitation below) and confirm both `claude-review` and `glm-review` post comments and produce verdicts. Failure signatures to know:
+   - `Model not found: opencode-go/glm-5.2` → the `OPENCODE_API_KEY` secret is missing/empty; the provider only registers when its key is present. If the key is set and it *still* fails, switch models without editing the workflow by creating repo variable `GLM_REVIEW_MODEL` (try `opencode/glm-5.2` for Zen pay-per-use, or add a `ZAI_API_KEY` secret and set `zai/glm-5.2`).
+   - `Workflow validation failed … identical content to the default branch` from claude-review → see limitation below; expected on PRs that modify the review workflow itself.
 5. **Repo settings**: General → enable **Allow auto-merge** (squash).
 6. **Ruleset** (Settings → Rules → Rulesets → New branch ruleset):
    - Target: `main` (include default branch). Enforcement: Active.
@@ -64,6 +66,7 @@ Events created with the default `GITHUB_TOKEN` do **not** trigger other workflow
 
 ## Known limitations
 
+- **PRs that edit `ai-review.yml` fail their own review gate**: `claude-code-action` refuses to run unless the workflow file content is identical to the default branch (anti-tamper — otherwise a PR could rewrite the reviewer's prompt/permissions and approve itself). Any PR modifying `.github/workflows/ai-review.yml` will therefore have a red `claude-review` check and needs an admin-bypass merge. This also means the bootstrap PR that introduces the workflow shows red reviews — expected; it works from the first PR after merge.
 - **Fork PRs**: review jobs skip fork PRs (no secrets there), and GitHub treats skipped required checks as passing — so a fork PR is gated only by CI and by the fact that nobody armed auto-merge for it. Fine while there are no external contributors; revisit before opening to the community (e.g. require a maintainer to push the branch in-repo).
 - **Reviewer independence is prompt-level**: both reviewers read the same rubric; there is no mechanism preventing one from being influenced by the other's already-posted comments beyond the instruction not to.
 - **`@latest` pin on the opencode action**: floats with upstream releases; pin a tag if it ever breaks.
