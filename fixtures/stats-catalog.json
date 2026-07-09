@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "stats": [
+    {
+      "id": "base_maximum_life",
+      "displayText": "+{0} to maximum Life"
+    },
+    {
+      "id": "base_evasion_rating",
+      "displayText": "+{0} to Evasion Rating"
+    },
+    {
+      "id": "movement_velocity_+%",
+      "displayText": "{0}% increased Movement Speed"
+    },
+    {
+      "id": "physical_damage_+%",
+      "displayText": "{0}% increased Physical Damage"
+    },
+    {
+      "id": "local_physical_damage_+%",
+      "displayText": "{0}% increased Physical Damage",
+      "isLocal": true
+    },
+    {
+      "id": "local_stun_threshold_reduction_+%",
+      "displayText": "{0}% reduced Enemy Stun Threshold",
+      "isLocal": true
+    },
+    {
+      "id": "spell_minimum_base_fire_damage",
+      "displayText": null
+    },
+    {
+      "id": "spell_maximum_base_fire_damage",
+      "displayText": null
+    },
+    {
+      "id": "keystone_acrobatics",
+      "displayText": null
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 package io.github.jay9297.arbiter.pipeline.ingest
 
-import io.github.jay9297.arbiter.core.dataset.DatasetStub
+import io.github.jay9297.arbiter.core.dataset.DatasetSchema
 
 /**
  * Stub CLI for the dataset ingest pipeline.
@@ -11,7 +11,7 @@ import io.github.jay9297.arbiter.core.dataset.DatasetStub
  * from :core:dataset.
  */
 fun banner(): String =
-    "Arbiter of Knowledge — ingest pipeline (stub, dataset schema v${DatasetStub.SCHEMA_VERSION})"
+    "Arbiter of Knowledge — ingest pipeline (stub, dataset schema v${DatasetSchema.VERSION})"
 
 fun main(args: Array<String>) {
     println(banner())

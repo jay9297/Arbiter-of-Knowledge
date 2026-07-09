@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "gamePatch": "0.3.0",
+  "generatedAt": "2026-07-03T12:00:00Z",
+  "artifacts": [
+    {
+      "kind": "tree",
+      "fileName": "tree.json",
+      "sha256": "c0a37fdd33c98c1431d96fc2c7fae1116535fd45beacf6e12a2e9ff39b650612",
+      "sizeBytes": 1165
+    },
+    {
+      "kind": "stats-catalog",
+      "fileName": "stats-catalog.json",
+      "sha256": "3d9af39fbafe83154bc42a8f99cf653b7d38c74545c68d75875cd6b2dbec5fe1",
+      "sizeBytes": 945
+    },
+    {
+      "kind": "mods",
+      "fileName": "mods.json",
+      "sha256": "e6e20ced394561f34e70081b27715e3f051069e922c04f7653e5fd35cb91b1bd",
+      "sizeBytes": 1020
+    },
+    {
+      "kind": "gems",
+      "fileName": "gems.json",
+      "sha256": "3ac121afe87431e94efd58adcd9351e0efe8a680fe24e71d8446b06f44669a4d",
+      "sizeBytes": 741
+    },
+    {
+      "kind": "item-bases",
+      "fileName": "item-bases.json",
+      "sha256": "ad50b382fbeaf6c37e3514e5288f9cd642f8d0a22fed110b946db77cd50f7f46",
+      "sizeBytes": 724
+    }
+  ]
+}

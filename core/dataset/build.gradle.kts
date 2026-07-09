@@ -26,4 +26,7 @@ kotlin {
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
+    // Hand-written artifact fixtures at the repo root; FixturesSpec keeps them decodable.
+    systemProperty("arbiter.fixtures.dir", rootDir.resolve("fixtures").absolutePath)
+    inputs.dir(rootDir.resolve("fixtures"))
 }

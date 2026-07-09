@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "itemBases": [
+    {
+      "id": "Metadata/Items/Armours/BodyArmours/BodyDex1",
+      "name": "Padded Vest",
+      "itemClass": "Body Armour",
+      "dropLevel": 1,
+      "tags": ["armour", "body_armour"],
+      "implicitModIds": [],
+      "properties": {
+        "evasion_rating": 21.0
+      }
+    },
+    {
+      "id": "Metadata/Items/Weapons/OneHandWeapons/Maces/Mace1",
+      "name": "Wooden Club",
+      "itemClass": "One Hand Mace",
+      "dropLevel": 1,
+      "tags": ["weapon", "mace", "onehand"],
+      "implicitModIds": ["MaceImplicitStun1"],
+      "properties": {
+        "physical_damage_min": 5.0,
+        "physical_damage_max": 8.0,
+        "attack_time_ms": 500.0
+      }
+    }
+  ]
+}
