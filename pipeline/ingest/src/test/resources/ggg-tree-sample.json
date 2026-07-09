@@ -1,0 +1,108 @@
+{
+  "nodes": {
+    "root": {
+      "skill": -1,
+      "out": ["100001"]
+    },
+    "100001": {
+      "skill": 100001,
+      "name": "Monk",
+      "classStartIndex": 0,
+      "group": 1,
+      "orbit": 0,
+      "orbitIndex": 0,
+      "out": ["100002", "100006", "100007"]
+    },
+    "100002": {
+      "skill": 100002,
+      "name": "Evasion",
+      "stats": ["+15 to Evasion Rating"],
+      "nodeStats": [
+        { "id": "base_evasion_rating", "values": [15.0] }
+      ],
+      "group": 1,
+      "orbit": 1,
+      "orbitIndex": 1,
+      "out": ["100003", "100007"],
+      "in": ["100001", "100007"]
+    },
+    "100003": {
+      "skill": 100003,
+      "name": "Fluid Motion",
+      "isNotable": true,
+      "stats": ["+40 to Evasion Rating", "+5% Movement Speed"],
+      "nodeStats": [
+        { "id": "base_evasion_rating", "values": [40.0] },
+        { "id": "movement_velocity_+%", "values": [5.0] }
+      ],
+      "group": 2,
+      "orbit": 1,
+      "orbitIndex": 0,
+      "out": ["100004"]
+    },
+    "100004": {
+      "skill": 100004,
+      "name": "Acrobatics",
+      "isKeystone": true,
+      "stats": ["Acrobatics"],
+      "nodeStats": [
+        { "id": "keystone_acrobatics", "values": [] }
+      ],
+      "group": 3,
+      "orbit": 0,
+      "orbitIndex": 0,
+      "out": ["999999"]
+    },
+    "100005": {
+      "skill": 100005,
+      "name": "Jewel Socket",
+      "isJewelSocket": true,
+      "group": 2,
+      "orbit": 2,
+      "orbitIndex": 0,
+      "out": []
+    },
+    "100006": {
+      "skill": 100006,
+      "name": "Shadow Dancer",
+      "isNotable": true,
+      "ascendancyName": "Invoker",
+      "isAscendancyStart": false,
+      "stats": ["+20% increased Physical Damage"],
+      "nodeStats": [
+        { "id": "physical_damage_+%", "values": [20.0] }
+      ],
+      "group": 4,
+      "orbit": 1,
+      "orbitIndex": 2,
+      "out": [],
+      "futureField": "some_new_ggg_value_from_a_future_patch"
+    },
+    "100007": {
+      "skill": 100007,
+      "name": "Fortitude",
+      "stats": ["+30 to maximum Life"],
+      "nodeStats": [
+        { "id": "base_maximum_life", "values": [30.0] }
+      ],
+      "group": 1,
+      "orbit": 1,
+      "orbitIndex": 3,
+      "out": ["100002"]
+    }
+  },
+  "groups": {
+    "1": { "x": 0.0,   "y": 0.0,    "orbits": [0, 1, 2], "nodes": ["100001", "100002", "100007"] },
+    "2": { "x": 200.0, "y": 100.0,  "orbits": [1, 2],    "nodes": ["100003", "100005"] },
+    "3": { "x": 400.0, "y": 200.0,  "orbits": [0],       "nodes": ["100004"] },
+    "4": { "x": 150.0, "y": -100.0, "orbits": [1],       "nodes": ["100006"] }
+  },
+  "constants": {
+    "skills_per_orbit": [1, 6, 12, 12, 40],
+    "orbit_radii": [0, 82, 162, 335, 493]
+  },
+  "min_x": -500,
+  "max_x": 500,
+  "min_y": -500,
+  "max_y": 500
+}
