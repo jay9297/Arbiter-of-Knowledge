@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.serialization)
     application
 }
 
@@ -9,6 +10,7 @@ kotlin {
 
 dependencies {
     implementation(project(":core:dataset"))
+    implementation(libs.kotlinx.serialization.json)
 
     testImplementation(libs.kotest.runner.junit5)
     testImplementation(libs.kotest.assertions.core)
@@ -20,4 +22,6 @@ application {
 
 tasks.test {
     useJUnitPlatform()
+    systemProperty("arbiter.fixtures.dir", rootDir.resolve("fixtures").absolutePath)
+    inputs.dir(rootDir.resolve("fixtures"))
 }
