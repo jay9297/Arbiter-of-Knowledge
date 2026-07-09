@@ -42,7 +42,8 @@ app/
   :app:android       Android entry point (last target)
 
 pipeline/            (Phase 0 — runs offline, not shipped in the app)
-  :pipeline:ingest   GGG tree JSON + game-file extraction + .datc64 parsing + domain mapping
+  :pipeline:extract  Bundle extraction from a local PoE2 install (index parsing + Oodle via libooz)
+  :pipeline:ingest   GGG tree JSON + .datc64 parsing + domain mapping
   :pipeline:registry Stat-behavior registry loading/validation + unmapped-stats report
 
 tooling/
@@ -119,6 +120,7 @@ Short-form ADRs. Amend by PR with a new entry; don't rewrite history.
 | DR-6 | **No runtime plugin loader in v1; extensibility = data packs + module boundaries.** | Plugin systems built before plugins exist are speculative complexity; data packs cover the near-term community surface. | Dynamic plugin architecture up front. |
 | DR-7 | **Desktop → web → Android adoption order; shared code wasm-compatible from day one.** | Web is the reach play and the user's priority; paying the wasm-compat constraint early is cheap, retrofitting it is not. Android demand is unproven. | Desktop → Android → web (original draft order). |
 | DR-8 | **Phase 3 (advisor) hard-gated on Phase 2 engine trust criteria.** | Advice built on wrong math harms the exact users it targets. | Ship advisor early on data-level heuristics. |
+| DR-9 | **Own bundle/index parsing in Kotlin; Oodle decompression behind a one-method interface bound to libooz via JNA; `bun_extract_file` kept as documented stopgap.** | Keeps patch-day format fixes in our hands with the thinnest possible native seam; full analysis in [docs/spikes/P0-4-bundle-extraction.md](spikes/P0-4-bundle-extraction.md). | Wrapping a community extractor wholesale (Windows-only / AGPL / Node-runtime options all worse). |
 
 ## 8. Roadmap
 
