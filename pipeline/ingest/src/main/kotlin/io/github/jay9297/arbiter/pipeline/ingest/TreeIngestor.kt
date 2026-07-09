@@ -79,8 +79,12 @@ object TreeIngestor {
             if (treeNode.ascendancyId != null) ascendancyNodeCount++
 
             for (outKey in gggNode.out) {
-                val outNode = input.nodes[outKey] ?: continue
-                if (outNode.skill < 0) continue
+                val outNode = input.nodes[outKey]
+                if (outNode == null) {
+                    warnings.add("Node $nodeKey connects to unknown node $outKey — edge skipped")
+                    continue
+                }
+                if (outNode.skill < 0) continue // virtual entries (root) carry no real edges
                 addEdgeIfNew(gggNode.skill, outNode.skill, seenEdges, edges)
             }
         }

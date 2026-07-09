@@ -57,7 +57,7 @@ data class GggNode(
     val orbitIndex: Int = 0,
     /** Outgoing connections to neighboring node ids. */
     val out: List<String> = emptyList(),
-    /** Incoming connections (symmetric to [out]; used to detect duplicates). */
+    /** Incoming connections, symmetric to [out]. Present in the source format; edges are built from [out] alone. */
     @SerialName("in") val incoming: List<String> = emptyList(),
 )
 

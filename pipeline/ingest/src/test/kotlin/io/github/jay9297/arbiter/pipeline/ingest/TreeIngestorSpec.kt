@@ -42,7 +42,8 @@ class TreeIngestorSpec : StringSpec({
         //   100001-100007 (from 100001.out)
         //   100002-100003 (from 100002.out)
         //   100003-100004 (from 100003.out)
-        //   100002-100007 (from 100007.out → 100002; canonical 100002-100007)
+        //   100002-100007 (listed by BOTH 100002.out and 100007.out — deduplicated)
+        // 100004.out → 999999 references a node that doesn't exist: warned, no edge.
         val result = TreeIngestor.ingest(sampleJson)
         result.stats.edgeCount shouldBeExactly 6
     }
@@ -154,11 +155,19 @@ class TreeIngestorSpec : StringSpec({
     // -------------------------------------------------------------------------
 
     "edge between 100002 and 100007 is emitted only once despite appearing in both directions" {
-        // 100001.out → 100002, 100007; 100007.out → 100002 (would create 100002-100007 again)
+        // 100002.out → 100007 and 100007.out → 100002: the same undirected
+        // connection listed from both endpoints, as real GGG trees do.
         val result = TreeIngestor.ingest(sampleJson)
         val edgesInvolving = result.artifact.edges.filter { e ->
             (e.from == 100002L && e.to == 100007L) || (e.from == 100007L && e.to == 100002L)
         }
         edgesInvolving.size shouldBeExactly 1
+    }
+
+    "an out-connection to a nonexistent node warns and drops the edge, not silently" {
+        // 100004.out → 999999, which is not in the nodes map.
+        val result = TreeIngestor.ingest(sampleJson)
+        result.warnings.any { "100004" in it && "999999" in it } shouldBe true
+        result.artifact.edges.none { it.from == 999999L || it.to == 999999L } shouldBe true
     }
 })
