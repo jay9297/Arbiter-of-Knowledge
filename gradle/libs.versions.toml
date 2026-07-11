@@ -2,9 +2,11 @@
 kotlin = "2.2.20"
 kotlinx-serialization = "1.9.0"
 kotest = "5.9.1"
+jna = "5.14.0"
 
 [libraries]
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
+jna = { module = "net.java.dev.jna:jna", version.ref = "jna" }
 kotest-runner-junit5 = { module = "io.kotest:kotest-runner-junit5", version.ref = "kotest" }
 kotest-assertions-core = { module = "io.kotest:kotest-assertions-core", version.ref = "kotest" }
 
