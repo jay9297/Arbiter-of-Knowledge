@@ -1,6 +1,6 @@
 # P0-4 spike: extracting data tables from a local PoE2 install
 
-Status: **investigation complete, extraction path proven against synthetic data; real-install verification pending** (requires a machine with PoE2 installed — see [Remaining work](#remaining-work)).
+Status: **complete — extraction path proven against synthetic data and verified against a real install** (2026-07-10, Steam PoE2 on Linux; see [§5](#5-real-install-verification)).
 
 Issue: [#5](https://github.com/jay9297/Arbiter-of-Knowledge/issues/5). Deliverables per the time-box: a working extraction path and a written decision on the long-term approach. Both are below.
 
@@ -93,18 +93,27 @@ All of the following ran in this repo's CI-equivalent environment (Linux, JDK 21
 3. **Format parsing under test without native code** — hermetic unit tests cover header parsing, block slicing (incl. exact-granularity and cross-block slices), index sections, path-reps expansion, case-insensitive lookup, and seed recovery from a rotated seed (39 tests, no native lib needed; the Oodle-backed spec is opt-in via `ARBITER_LIBOOZ`).
 4. **Murmur implementation cross-checked** — Kotlin vectors generated from an independent Python port of the canonical C implementation; seed-recovery inverse verified for arbitrary seeds.
 
+## 5. Real-install verification
+
+Ran 2026-07-10 against a Steam PoE2 install on Linux (buildid 24032180, loose `Bundles2/` — confirming Steam installs do not use `Content.ggpk`). Reference tool: the Linux `bun_extract_file` + `liblibooz.so` from a local PathOfBuilding-PoE2 checkout (`src/Export/ggpk/`), which is exactly PoB2's export path. Same `liblibooz.so` supplied to our extractor via `--libooz`.
+
+Findings:
+
+- **Path move**: the tables are no longer at `data/*.datc64` — current PoE2 data has them under `data/balance/` (e.g. `data/balance/stats.datc64`), with per-language copies in `data/balance/<language>/`. Both tools agree; only the spike's assumed paths were stale.
+- **Hash comparison (acceptance criterion, 4 tables)** — all SHA-256 identical between our extractor and `bun_extract_file`:
+
+  | Table | Size | SHA-256 (both tools) |
+  |---|---|---|
+  | `data/balance/stats.datc64` | 5,262,028 | `5487fefc…d098e0a8` |
+  | `data/balance/mods.datc64` | 13,539,600 | `6f05d975…b8f64785` |
+  | `data/balance/skillgems.datc64` | 397,584 | `501b9ea4…d2447c63` |
+  | `data/balance/baseitemtypes.datc64` | 2,816,986 | `9f6a9319…0ab66671` |
+
+  *full hashes in the CLI output; every pair matched exactly.*
+- **Index parsing at scale**: `--list` produced 4,202,097 paths, and the sorted listing is byte-identical to the reference tool's `list-files` output (seed recovered: `0x1337b33f`).
+
+One environment note: the Kotlin compiler (2.x under Gradle 8.14.3) fails to parse the JetBrains Runtime 25 version string (`IllegalArgumentException: 25.0.2` from the embedded `JavaVersion.parse`); building with a Temurin 21 `JAVA_HOME` works. Irrelevant to CI (JDK 21) but worth knowing for local runs.
+
 ## Remaining work
 
-The acceptance criterion "hash-compare ≥3 tables against a reference tool on a real install" needs a machine with PoE2. On such a machine:
-
-```bash
-# ours
-gradle :pipeline:extract:run --args="--install 'C:/…/Path of Exile 2' --out ./ours \
-    data/stats.datc64 data/mods.datc64 data/gems.datc64 data/baseitemtypes.datc64"
-# reference (PoB2's extractor; prebuilt Windows binary from zao/ooz releases)
-bun_extract_file.exe extract-files 'C:/…/Path of Exile 2' ./theirs \
-    data/stats.datc64 data/mods.datc64 data/gems.datc64 data/baseitemtypes.datc64
-# compare (our CLI already prints sha256 per file)
-```
-
-Also open: pin a zao/ooz commit and add a CI step (or checked-in binaries) for libooz; confirm whether the PoE2 standalone client uses loose bundles or `Content.ggpk`; check whether zao/ooz release *tags* build `bun_extract_file` on Linux (master@2026-07 is missing `unicase.h` — only relevant to the stopgap).
+Pin a zao/ooz commit and add a CI step (or checked-in binaries) for libooz; confirm whether the PoE2 *standalone* client uses loose bundles or `Content.ggpk` (Steam confirmed loose above); check whether zao/ooz release *tags* build `bun_extract_file` on Linux (master@2026-07 is missing `unicase.h` — only relevant to the stopgap).
