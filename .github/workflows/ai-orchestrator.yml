@@ -1,0 +1,161 @@
+name: AI Orchestrator
+
+# Scheduled implementer: picks the next unblocked `ai:ready` issue (keeping
+# at most 3 AI PRs in flight, per docs/ARCHITECTURE.md §6) and has Claude
+# implement it as an auto-merging PR. See docs/AUTOMATION.md.
+#
+# The cron is gated behind the repo variable AI_ORCHESTRATOR_ENABLED so the
+# system can be dry-run via workflow_dispatch before going fully autonomous.
+
+on:
+  schedule:
+    - cron: '17 */2 * * *'
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: 'Implement this specific issue (skips selection rules)'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  id-token: write
+  actions: read
+
+concurrency:
+  group: ai-orchestrator
+  cancel-in-progress: false
+
+jobs:
+  select:
+    name: Select next issue
+    if: github.event_name == 'workflow_dispatch' || vars.AI_ORCHESTRATOR_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      issue: ${{ steps.pick.outputs.issue }}
+    steps:
+      - name: Pick next unblocked ai:ready issue
+        id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          REQUESTED: ${{ inputs.issue_number }}
+        run: |
+          set -euo pipefail
+
+          if [ -n "${REQUESTED:-}" ]; then
+            echo "Explicit dispatch for issue #$REQUESTED"
+            echo "issue=$REQUESTED" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Capacity: at most 3 AI PRs in flight (ARCHITECTURE.md §6 —
+          # beyond that, review debt outpaces speed).
+          open_ai_prs=$(gh pr list -R "$REPO" --label 'ai:generated' --state open --json number --jq 'length')
+          if [ "$open_ai_prs" -ge 3 ]; then
+            echo "At capacity ($open_ai_prs AI PRs open) — nothing dispatched."
+            echo "issue=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Candidates: open, ai:ready, not already in progress or stuck.
+          # Ordered by phase label then issue number.
+          candidates=$(gh issue list -R "$REPO" --label 'ai:ready' --state open --limit 100 \
+            --json number,labels \
+            --jq '[ .[]
+                    | select((.labels | map(.name) | any(. == "ai:in-progress" or . == "ai:stuck")) | not)
+                    | {number, phase: ((.labels | map(.name) | map(select(startswith("phase-"))) | first) // "phase-9")} ]
+                  | sort_by(.phase, .number) | .[].number')
+
+          picked=""
+          for num in $candidates; do
+            issue_json=$(gh api "repos/$REPO/issues/$num")
+
+            # Prompt-injection guard: only implement issues filed by the
+            # owner or collaborators.
+            assoc=$(echo "$issue_json" | jq -r '.author_association')
+            case "$assoc" in
+              OWNER|MEMBER|COLLABORATOR) ;;
+              *) echo "#$num skipped (author_association=$assoc)"; continue ;;
+            esac
+
+            # Dependency guard: every "#N" referenced on a "Blocked by" line
+            # must be closed.
+            blocked=false
+            for ref in $(echo "$issue_json" | jq -r '.body // ""' | grep -i 'blocked by' | grep -oE '#[0-9]+' | tr -d '#' | sort -u); do
+              state=$(gh api "repos/$REPO/issues/$ref" --jq '.state')
+              if [ "$state" != "closed" ]; then
+                echo "#$num skipped (blocked by open #$ref)"
+                blocked=true
+                break
+              fi
+            done
+            [ "$blocked" = true ] && continue
+
+            picked=$num
+            break
+          done
+
+          if [ -z "$picked" ]; then
+            echo "No dispatchable issue found."
+            echo "issue=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "Dispatching issue #$picked"
+          gh issue edit "$picked" -R "$REPO" --add-label 'ai:in-progress'
+          echo "issue=$picked" >> "$GITHUB_OUTPUT"
+
+  implement:
+    name: Implement issue
+    needs: select
+    if: needs.select.outputs.issue != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Implement with Claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            Implement issue #${{ needs.select.outputs.issue }} in
+            ${{ github.repository }} end to end:
+
+            1. Read the issue (`gh issue view ${{ needs.select.outputs.issue }}`),
+               its parent epic if referenced, and CLAUDE.md. Stay strictly
+               within the issue's scope.
+            2. Create branch `ai/issue-${{ needs.select.outputs.issue }}` from
+               origin/main.
+            3. Implement the change with tests (Kotest), respecting the module
+               dependency rules in CLAUDE.md.
+            4. Run `./gradlew build` and iterate until it passes.
+            5. Commit with clear messages and push the branch.
+            6. Open a PR: title mirrors the issue title, body explains the
+               approach and ends with `Closes #${{ needs.select.outputs.issue }}`.
+               Add the label `ai:generated` to the PR.
+            7. Enable auto-merge: `gh pr merge --auto --squash <pr-number>`.
+               If enabling auto-merge fails (e.g. ruleset not configured yet),
+               note that in a PR comment and continue — do not treat it as a
+               failure.
+
+            If you cannot complete the issue (unclear scope, missing
+            prerequisite, unresolvable build failure): do NOT open a PR.
+            Instead comment on the issue explaining exactly what's blocking,
+            add the label `ai:stuck` to the issue, and remove `ai:in-progress`.
+          claude_args: |
+            --max-turns 200
+            --allowedTools "Bash,Read,Write,Edit,Glob,Grep,WebFetch"

@@ -51,6 +51,10 @@ Tests use [Kotest](https://kotest.io/). Each module has at least one spec provin
 
 CI (GitHub Actions) runs `./gradlew build` on every PR and on pushes to `main`.
 
+## Autonomous workflow
+
+During the pre-community phases, issues are implemented by AI agents and every PR must be approved by **two independent AI reviewers** (Claude and GLM-5.2) plus green CI before it auto-merges. How it works, one-time setup, and the runbook: [docs/AUTOMATION.md](docs/AUTOMATION.md). Agent conventions live in [CLAUDE.md](CLAUDE.md); the shared review rubric is [docs/REVIEW_GUIDELINES.md](docs/REVIEW_GUIDELINES.md).
+
 ## License
 
 [MIT](LICENSE)
